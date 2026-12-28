@@ -27,12 +27,37 @@ export default defineConfig({
           )
           .replace(poll, 'asking = 0;')
           .replace(
+            'following = followed.size ?',
+            'following = glassMoving() && followed.size ?',
+          )
+          .replace(
+            'ticking = lenses.size ?',
+            'ticking = glassMoving() && lenses.size ?',
+          )
+          .replace(
+            'if (!lenses$1.size) ticking$1 = 0;',
+            'if (!glassMoving() || !lenses$1.size) ticking$1 = 0;',
+          )
+          .replace(
+            'const quiet = () => document.hidden',
+            'const quiet = () => document.documentElement.dataset.motion === "off" || document.hidden',
+          )
+          .replace(
             'function onMoved(still) {',
             `
-function checkStanding() {
- if (standing.size && !asking && !document.hidden) asking=requestAnimationFrame(ask)
+let glassUntil = performance.now() + 750
+function glassMoving() {
+ return !document.hidden && (performance.now() < glassUntil || springing())
 }
-for (const event of ['scroll','resize','visibilitychange','pointerdown','pointerup','animationend','transitionend']) {
+function checkStanding(event) {
+ if (document.hidden || (event.type==='pointermove' && !event.buttons)) return
+ glassUntil = performance.now()+650
+ if (standing.size && !asking) asking=requestAnimationFrame(ask)
+ if (followed.size && !following) following=requestAnimationFrame(follow)
+ if (lenses.size && !ticking) ticking=requestAnimationFrame(tick)
+ if (lenses$1.size && !ticking$1) ticking$1=requestAnimationFrame(tick$1)
+}
+for (const event of ['scroll','resize','visibilitychange','pointerdown','pointerup','pointermove','keydown','animationstart','animationend','transitionend']) {
  window.addEventListener(event,checkStanding,{capture:true,passive:true})
 }
 function onMoved(still) {`,

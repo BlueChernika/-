@@ -1,68 +1,45 @@
-const CACHE_NAME = "attendance-pwa-v6";
-const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png"
-];
-
-self.addEventListener("install", event => {
-  self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL))
-  );
-});
-
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
+const prefix = 'class-journal-shell-'
+const version = prefix + 'f31832f0b23919'
+const urls = ["apple-touch-icon.png","assets/index-CYB4VDWF.css","assets/index-CtgwIAAt.js","icon-192.png","icon-512.png","index.html","manifest.json","mark.svg","maskable.png"]
+const base = self.registration.scope
+self.addEventListener('install', (ev) => {
+  ev.waitUntil(
+    (async () => {
+      const store = await caches.open(version)
+      await store.addAll(
+        urls.map((url) => new Request(new URL(url, base), { cache: 'reload' })),
       )
-    ).then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
-
-  const url = new URL(event.request.url);
-  const isAppDocument =
-    url.origin === self.location.origin &&
-    (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html"));
-
-  if (isAppDocument) {
-    // Always try the newest HTML first. Only use the cache when offline.
-    event.respondWith(
-      fetch(event.request, { cache: "no-store" })
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => {
-              cache.put("./index.html", copy);
-            });
-          }
-          return response;
-        })
-        .catch(() => caches.match(event.request).then(r => r || caches.match("./index.html")))
-    );
-    return;
-  }
-
-  // Static assets: cache first, then network.
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(response => {
-        if (response && response.ok && url.origin === self.location.origin) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-        }
-        return response;
-      });
-    })
-  );
-});
+      // Only the first installation replaces the old v6 worker immediately.
+      if (
+        !(await caches.keys()).some(
+          (k) => k !== version && k.startsWith(prefix),
+        )
+      )
+        await self.skipWaiting()
+    })(),
+  )
+})
+self.addEventListener('message', (ev) => {
+  if (ev.data === 'activate') self.skipWaiting()
+})
+self.addEventListener('activate', (ev) =>
+  ev.waitUntil(
+    (async () => {
+      for (const key of await caches.keys())
+        if (key !== version && key.startsWith(prefix)) await caches.delete(key)
+      await self.clients.claim()
+    })(),
+  ),
+)
+self.addEventListener('fetch', (ev) => {
+  const req = ev.request
+  if (req.method !== 'GET' || !req.url.startsWith(base)) return
+  const target =
+    req.mode === 'navigate' ? new URL('index.html', base).href : req.url
+  ev.respondWith(
+    caches
+      .open(version)
+      .then((store) => store.match(target, { ignoreSearch: true }))
+      .then((cached) => cached || fetch(req)),
+  )
+})

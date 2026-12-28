@@ -1,26 +1,32 @@
 {
+  "id": "./",
   "name": "Посещаемость класса",
   "short_name": "Посещаемость",
-  "description": "Отметка посещаемости класса",
+  "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#F6F7FB",
-  "theme_color": "#F6F7FB",
-  "lang": "ru",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#f6f6f8",
+  "theme_color": "#eeeef6",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
