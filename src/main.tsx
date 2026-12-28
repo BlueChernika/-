@@ -41,6 +41,14 @@ document.addEventListener(
   },
   { passive: false, capture: true },
 )
+const device =
+  import.meta.env.MODE === 'apk'
+    ? (
+        window as Window & {
+          JournalDevice?: { press(): void; night(dark: boolean): void }
+        }
+      ).JournalDevice
+    : undefined
 const html = document.documentElement
 type Route = { page: Page; person?: string }
 function Backdrop({ dock = false }: { dock?: boolean }) {
@@ -168,6 +176,7 @@ function App({ initial }: { initial: Journal }) {
             ? 'dark'
             : 'light'
           : style.theme
+      device?.night(html.dataset.theme === 'dark')
       html.dataset.motion = style.motion ? 'on' : 'off'
       html.style.setProperty('--accent', style.accent)
       html.style.fontSize = style.font + '%'
@@ -207,7 +216,11 @@ function App({ initial }: { initial: Journal }) {
           .catch(() => {})
     }
     document.addEventListener('visibilitychange', refresh)
-    if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    if (
+      import.meta.env.PROD &&
+      import.meta.env.MODE !== 'apk' &&
+      'serviceWorker' in navigator
+    ) {
       const sw = navigator.serviceWorker
       sw.register('./sw.js', { updateViaCache: 'none' })
         .then((reg) => {
@@ -223,9 +236,37 @@ function App({ initial }: { initial: Journal }) {
     }
     return () => document.removeEventListener('visibilitychange', refresh)
   }, [])
+  useEffect(() => {
+    if (!device) return
+    function onBack(e: Event) {
+      const dialog = Array.from(
+        document.querySelectorAll<HTMLDialogElement>('dialog[open]'),
+      ).at(-1)
+      const search = document.querySelector<HTMLButtonElement>(
+        '.searchbox button[aria-label="Закрыть поиск"]',
+      )
+      const menu = document.querySelector<HTMLElement>(
+        '.lg-menu-card:not([inert]) [role=menuitem]',
+      )
+      if (dialog)
+        dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+      else if (menu)
+        menu.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        )
+      else if (search) search.click()
+      else if (stack.length > 1) back()
+      else if (tab !== 'home') go('home')
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('journalback', onBack)
+    return () => window.removeEventListener('journalback', onBack)
+  }, [stack])
   function vibrate() {
     if (!style.haptic) return
-    if (navigator.vibrate) navigator.vibrate(8)
+    if (device) device.press()
+    else if (navigator.vibrate) navigator.vibrate(8)
     else if (/iPhone|iPad/.test(navigator.userAgent)) {
       const input = document.createElement('input')
       input.type = 'checkbox'
@@ -313,8 +354,9 @@ load()
       <div className="empty">
         <h2>Хранилище недоступно</h2>
         <p>
-          Разрешите хранение данных сайта в браузере и повторите попытку. Старые
-          записи не удалены.
+          {import.meta.env.MODE === 'apk'
+            ? 'Проверьте свободное место и обновите Android System WebView. Старые записи не удалены.'
+            : 'Разрешите хранение данных сайта в браузере и повторите попытку. Старые записи не удалены.'}
         </p>
         <Button onClick={() => location.reload()}>Повторить</Button>
       </div>,

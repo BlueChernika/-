@@ -12,3 +12,11 @@ playwright-report/
 .codex-attachments/
 .agents/
 .claude/
+
+# Local Android builds and release credentials
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.p12
+android/build/
