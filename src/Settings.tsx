@@ -1,7 +1,7 @@
 import {useState,type ReactNode} from 'react'
 import {Button,Modal,Dialog,Switch,Slider,Select,Menu,Input} from 'glisse'
 import {UsersRound,GraduationCap,CalendarDays,ChevronRight,Check,Plus,ArrowDownAZ,FileUp,Archive,ChartSpline,Palette,RotateCcw,Download} from 'lucide-react'
-import {type Person,type Range,terms,yearOf,pupils,appearance,match,importNames} from './model'
+import {type Person,type Range,terms,yearOf,pupils,appearance,toggleArchive,match,importNames} from './model'
 import {Header,useApp,Segments,Dates} from './shared'
 import {SearchBox,usePanel} from './motion'
 function Row({icon,label,children,onClick}:{icon?:ReactNode;label:string;children?:ReactNode;onClick?:(el:HTMLElement)=>void}){
@@ -55,8 +55,8 @@ export function People(){
  }
  const edit=(p:Person)=>update({...j,people:person?j.people.map(old=>old.id===person.id?p:old):[...j.people,p]})
  function save(){
- if(first.trim()&&last.trim()&&joined&&joined<=today){
- edit({id:person?.id??crypto.randomUUID(),joined,left:person?.left,name:last.trim()+' '+first.trim()})
+ if((first.trim()||person)&&last.trim()&&joined&&joined<=today){
+ edit({id:person?.id??crypto.randomUUID(),joined,left:person?.left,name:(last.trim()+' '+first.trim()).trim()})
  form.close()
  }
  }
@@ -79,12 +79,12 @@ export function People(){
  <Modal {...form.props} title={person?'Ученик':'Новый ученик'} size="lg">
  <form onSubmit={e=>{e.preventDefault();save()}}>
  <Input required maxLength={60} placeholder="Фамилия" aria-label="Фамилия" value={last} onValueChange={family}/>
- <Input required maxLength={60} placeholder="Имя" aria-label="Имя" value={first} onValueChange={given}/>
+ <Input required={!person} maxLength={60} placeholder="Имя" aria-label="Имя" value={first} onValueChange={given}/>
  {!person&&<label>В классе с <input type="date" required value={joined} max={today} onChange={e=>since(e.target.value)}/></label>}
- <Button type="submit" variant="filled" disabled={!last.trim()||!first.trim()}>Сохранить</Button>
+ <Button type="submit" variant="filled" disabled={!last.trim()||(!person&&!first.trim())}>Сохранить</Button>
  {person&&<Button type="button" icon={<Archive/>} onClick={e=>confirm.show(e.currentTarget)}>{person.left?'Вернуть в класс':'В архив'}</Button>}
  </form></Modal>
- <Dialog {...confirm.props} title={person?.left?'Вернуть ученика?':'Перенести в архив?'} description="Все прошлые отметки сохранятся." actions={<><Button onClick={confirm.close}>Отмена</Button><Button variant="filled" onClick={()=>{if(person){edit({...person,left:person.left?undefined:today});confirm.close();form.close()}}}>Подтвердить</Button></>}/>
+ <Dialog {...confirm.props} title={person?.left?'Вернуть ученика?':'Перенести в архив?'} description="Все прошлые отметки сохранятся." actions={<><Button onClick={confirm.close}>Отмена</Button><Button variant="filled" onClick={()=>{if(person){edit(toggleArchive(person,today));confirm.close();form.close()}}}>Подтвердить</Button></>}/>
  <Modal {...file.props} title="Список класса" size="lg">
  <p>{j.needsNames?'Укажите имена строго в порядке прежнего списка. Они заменят номера в сохранённых отметках.':'Каждая строка добавит ученика. Укажите фамилию и имя через пробел.'}</p>
  <form onSubmit={e=>{e.preventDefault();importList()}}>

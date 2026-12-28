@@ -10,7 +10,7 @@
  <g id="pine"><path d="M0 0q-4 3-13 30h5l-11 20h8l-11 21q21 5 44 0L11 50h8L8 30h5Q4 3 0 0" fill="#398e91"/><path d="M0 0v73l-22-2 11-21h-8l11-20h-5z" fill="#67b6a4"/></g>
  <g id="oak"><path d="M0 0C-22 0-33 60 0 60S22 0 0 0" fill="url(#tree)"/><path d="M0 18v58m0-31 10-13M0 38l-8-10" stroke="#40898a" stroke-width="2.5" stroke-linecap="round"/></g>
  </defs>
- <circle cx="281" cy="94" r="77" fill="url(#glow)"/><circle cx="281" cy="94" r="32" fill="#ffda82"/>
+ <rect width="520" height="260" fill="#e2efff"/><circle cx="281" cy="94" r="77" fill="url(#glow)"/><circle cx="281" cy="94" r="32" fill="#ffda82"/>
  <g fill="#fff" opacity=".82"><path d="M177 111q4-14 18-13c4-26 43-32 54-5q21-4 26 18Z"/><path d="M374 65q3-9 12-10c8-19 31-20 38-3q15-1 19 13Z"/><path d="M450 119q5-13 17-11c10-20 36-22 44 0l16 11Z"/></g>
  <g stroke="#5684ae" fill="none" stroke-width="2" stroke-linecap="round"><path d="M304 46q6 0 10 5 1-6 7-8m-48 12q5-1 9 3 1-5 6-7m34-19q4 0 7 3 0-4 5-6"/></g>
  <path d="M0 188Q79 143 163 161C257 180 360 95 520 130V260H0Z" fill="#bddced"/>

@@ -49,13 +49,13 @@ export function Home(){
 }
 
 export function Statistics(){
- const {j,today,person,go}=useApp()
- const [period,choose]=useState(0),[metric,setMetric]=useState<Metric>('percent'),[q,search]=useState('')
- const [custom,rangeSet]=useState<Range>([shift(today,-29),today])
+ const {j,today,person,go,stats,setStats}=useApp()
+ const [metric,setMetric]=useState<Metric>('percent'),[q,search]=useState('')
+ const {custom,period,y,quarter}=stats
  const year=yearOf(today)
- const [y,yearSet]=useState(year)
+ 
  const qs=terms(j,y)
- const [quarter,term]=useState(Math.max(0,qs.findLastIndex(([a])=>today>=a)))
+ 
  const range:Range=period===0?[shift(today,-6),today]:period===1?[shift(today,-29),today]:period===2?qs[quarter]:period===3?[y+'-09-01',(y+1)+'-08-31']:custom
  const valid=!!range[0]&&!!range[1]&&range[0]<=range[1]&&range[1]<= (period===2||period===3?'9999':today)
  const points=valid?series(j.days,range,person):[],s=summary(points)
@@ -65,10 +65,10 @@ export function Statistics(){
  return <>
  <Header title="Статистика" back={!!subject} history/>
  {subject&&<h2>{subject.name}</h2>}
- <Segments label="Период" value={period} set={choose} items={['Неделя','Месяц','Четв.','Год','Даты']}/>
- {(period===2||period===3)&&<div className="row"><Select size="lg" aria-label="Учебный год" value={String(y)} onValueChange={v=>yearSet(+v)} items={Array.from({length:year-first+1},(_,i)=>({label:(year-i)+' / '+(year-i+1),value:String(year-i)}))}/>
- {period===2&&<Select size="lg" aria-label="Четверть" value={String(quarter)} onValueChange={v=>term(+v)} items={qs.map((_,i)=>({label:(i+1)+' четверть',value:String(i)}))}/>}</div>}
- {period===4&&<Dates range={custom} set={rangeSet} max={today}/>}
+ <Segments label="Период" value={period} set={period=>setStats({...stats,period})} items={['Неделя','Месяц','Четв.','Год','Даты']}/>
+ {(period===2||period===3)&&<div className="row"><Select size="lg" aria-label="Учебный год" value={String(y)} onValueChange={v=>setStats({...stats,y:+v})} items={Array.from({length:year-first+1},(_,i)=>({label:(year-i)+' / '+(year-i+1),value:String(year-i)}))}/>
+ {period===2&&<Select size="lg" aria-label="Четверть" value={String(quarter)} onValueChange={v=>setStats({...stats,quarter:+v})} items={qs.map((_,i)=>({label:(i+1)+' четверть',value:String(i)}))}/>}</div>}
+ {period===4&&<Dates range={custom} set={custom=>setStats({...stats,custom})} max={today}/>}
  {!valid?<p className="warning">Проверьте границы периода</p>:<>
  <section className="card stat" key={period}>
  <div className="row"><span className="eyebrow">{fmt(range[0],{dateStyle:'medium'})} — {fmt(range[1],{dateStyle:'medium'})}</span><Trend data={points}/></div>

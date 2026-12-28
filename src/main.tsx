@@ -2,9 +2,9 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {TabBar,Button} from 'glisse'
 import {House,ClipboardCheck,ChartNoAxesCombined,Settings2} from 'lucide-react'
-import {type Journal,local} from './model'
+import {type Journal,local,yearOf,terms,shift} from './model'
 import {load,save} from './storage'
-import {app,type Page} from './shared'
+import {app,type Page,type StatsChoice} from './shared'
 import {Home,Statistics} from './Overview'
 import {Settings,People,Terms} from './Settings'
 import {Attendance,HistoryPage} from './Attendance'
@@ -17,11 +17,38 @@ const tabs=[
  {value:'stats',label:'Статистика',icon:<ChartNoAxesCombined/>},
  {value:'settings',label:'Настройки',icon:<Settings2/>}]
 const screens={home:Home,attendance:Attendance,stats:Statistics,settings:Settings,history:HistoryPage,people:People,terms:Terms}
+// Glisse selects a row on pointerup. Suppress WebKit's delayed synthetic
+// click on the new control occupying that position after the menu closes.
+document.addEventListener('touchend',event=>{
+ if(event.cancelable && (event.target as Element).closest('.lg-menu-item'))event.preventDefault()
+},{passive:false,capture:true})
 const html=document.documentElement
 type Route={page:Page;person?:string}
+function Backdrop({dock=false}:{dock?:boolean}){
+ const ref=useRef<HTMLCanvasElement>(null)
+ useLayoutEffect(()=>{
+ const canvas=ref.current!,ctx=canvas.getContext('2d')
+ if(!ctx)return
+ const paint=()=>{
+ const dark=html.dataset.theme==='dark'
+ const grad=ctx.createLinearGradient(0,0,600,150)
+ grad.addColorStop(0,dark?'#142d4b':'#d7eaff')
+ grad.addColorStop(.52,dark?'#243655':'#f1f8ff')
+ grad.addColorStop(1,dark?'#182d45':'#d7e9fc')
+ ctx.fillStyle=grad;ctx.fillRect(0,0,600,150)
+ ctx.beginPath();ctx.ellipse(450,165,260,92,-.1,0,Math.PI*2);ctx.fillStyle=dark?'#6888fc22':'#98c9ff49';ctx.fill()
+ }
+ paint()
+ const changes=new MutationObserver(paint)
+ changes.observe(html,{attributes:true,attributeFilter:['data-theme']})
+ return ()=>changes.disconnect()
+ },[])
+ return <canvas aria-hidden="true" ref={ref} width="600" height="150" data-glisse-backdrop="" className={dock?'dock-art':'head-art'}/>
+}
 function App({initial}:{initial:Journal}){
  const [j,set]=useState(initial),latest=useRef(initial),[error,fail]=useState(''),[pending,busy]=useState(false)
  const [today,time]=useState(local()),[day,select]=useState(today)
+ const [stats,setStats]=useState<StatsChoice>(()=>({period:0,custom:[shift(today,-29),today],y:yearOf(today),quarter:Math.max(0,terms(initial,yearOf(today)).findLastIndex(([a])=>today>=a))}))
  const [stack,setStack]=useState<Route[]>([{page:'home'}])
  const [dir,direction]=useState(1)
  const {page,person}=stack.at(-1)!,Screen=screens[page],style=j.style
@@ -36,6 +63,7 @@ function App({initial}:{initial:Journal}){
  queue.current.then(()=>{if(latest.current===changed)busy(false)},e=>fail(e.message?.includes('окне')?e.message:'Не удалось сохранить данные. Проверьте свободное место.'))
  }
  function go(page:Page,person?:string){
+ if(page==='attendance'&&tab!=='attendance')select(today)
  const next=tabs.findIndex(t=>t.value===page)
  const nested=next<0||!!person
  direction(nested||next>=tabs.findIndex(t=>t.value===tab)?1:-1)
@@ -43,7 +71,7 @@ function App({initial}:{initial:Journal}){
  window.scrollTo(0,0)
  }
  function back(){direction(-1);setStack(stack.slice(0,-1));window.scrollTo(0,0)}
- function choose(d:string){select(d);if(page!=='attendance')go('attendance')}
+ function choose(d:string){if(page!=='attendance')go('attendance');select(d)}
  useAdaptiveGlass(style.glass,style.strength)
  useLayoutEffect(()=>{
  const system=matchMedia('(prefers-color-scheme: dark)')
@@ -87,13 +115,13 @@ function App({initial}:{initial:Journal}){
  document.body.append(input);input.click();input.remove()
  }
  }
- return <app.Provider value={{j,update,today,day,choose,go,back,person}}>
+ return <app.Provider value={{j,update,today,day,choose,go,back,person,stats,setStats}}>
  <div className={'shell '+page} onClickCapture={e=>{if((e.target as Element).closest('button,[role=button],.lg-tab'))vibrate()}}>
- <div className="sky" aria-hidden="true"><img src="./campus.svg" data-glisse-backdrop="" alt=""/></div>
+ <div className="sky" aria-hidden="true">{page==='home'?<img src="./campus.svg" data-glisse-backdrop="" alt=""/>:<Backdrop/>}</div>
  <main key={page+(person??'')} className={dir>0?'forward':'backward'}>
  <Screen/>
  </main>
- <nav aria-label="Разделы"><TabBar items={tabs} value={tab} onValueChange={v=>go(v as Page)}/></nav>
+ <nav aria-label="Разделы"><Backdrop dock/><TabBar items={tabs} value={tab} onValueChange={v=>go(v as Page)}/></nav>
  {(error||ready||offlineWarning)&&<div className="notice" role="alert">{error||(offlineWarning?'Нет офлайн-копии. Подключитесь к сети.':'Доступно обновление')}
  <Button disabled={pending&&!error} onClick={async()=>{if(error||offlineWarning){location.reload();return}
  const reg=await navigator.serviceWorker.getRegistration()

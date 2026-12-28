@@ -1,4 +1,4 @@
-import {useLayoutEffect,useRef,useState} from 'react'
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {Button,SearchField} from 'glisse'
 import {Search,X} from 'lucide-react'
 
@@ -30,9 +30,9 @@ export function morph(source:HTMLElement,target:HTMLElement){
  ;(target.closest('dialog')||document.body).append(drop)
  const tail=drop.animate([{opacity:1,transform:'none'},{opacity:.9,transform:'translate('+(-x*.12)+'px,'+(-y*.12)+'px) scale(.87,1.08)',offset:.15},{opacity:0,transform:'translate('+(-x*.55)+'px,'+(-y*.55)+'px) scale(.34)',offset:.38},{opacity:0}],options)
  const all=[body,...content,tail]
- const cleanup=()=>{all.forEach(a=>a.cancel());drop.remove()}
+ const cleanup=()=>{all.forEach(a=>a.cancel());drop.remove();target.closest('dialog')?.classList.remove('flow')}
  body.onfinish=cleanup
- return {reverse(done:()=>void){body.onfinish=()=>{cleanup();done()}; all.forEach(a=>{if(a.playState==='idle'){a.currentTime=485; if(!drop.isConnected)(target.closest('dialog')||document.body).append(drop)}a.playbackRate=-1.38;a.play()})},cleanup}
+ return {reverse(done:()=>void){target.closest('dialog')?.classList.add('flow');body.onfinish=()=>{cleanup();done()}; all.forEach(a=>{if(a.playState==='idle'){a.currentTime=485; if(!drop.isConnected)(target.closest('dialog')||document.body).append(drop)}a.playbackRate=-1.38;a.play()})},cleanup}
 }
 
 export function usePanel(){
@@ -40,18 +40,21 @@ export function usePanel(){
  const [open,setOpen]=useState(false)
  const transition=useRef<ReturnType<typeof morph>>(undefined)
  const closing=useRef(false)
- useLayoutEffect(()=>{
+ // The Glisse card calls showModal in its passive effect. Measure after that
+ // effect so the native dialog is in the top layer and has a real rectangle.
+ useEffect(()=>{
  if(!open)return
+ ref.current?.querySelectorAll('[aria-label="Close"]').forEach(button=>button.setAttribute('aria-label','Закрыть'))
  const panel=ref.current?.querySelector<HTMLElement>('.lg-dialog-card,.lg-sheet-panel')
  if(!panel||!from.current||quiet())return
  ref.current!.classList.add('flow')
  transition.current=morph(from.current,panel)
- return ()=>transition.current?.cleanup()
+ return ()=>{transition.current?.cleanup();transition.current=undefined}
  },[open])
  function show(origin:HTMLElement){
  from.current=origin
  closing.current=false
- ref.current?.classList.remove('departed')
+ ref.current?.classList.remove('departed','flow')
  setOpen(true)
  }
  function close(){

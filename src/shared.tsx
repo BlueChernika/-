@@ -3,10 +3,11 @@ import {Button,Toolbar,SegmentedControl,Sheet} from 'glisse'
 import {ChevronLeft,ChevronRight,History,CalendarDays} from 'lucide-react'
 import {type Journal,type Range,local,fmt,date,shift,count,cap} from './model'
 import {usePanel} from './motion'
+export type StatsChoice={period:number;custom:Range;y:number;quarter:number}
 export type Page='home'|'attendance'|'stats'|'settings'|'history'|'people'|'terms'
 export const app=createContext<{
  j:Journal; update:(next:Journal)=>void; today:string;day:string; choose:(d:string)=>void;
- go:(page:Page,id?:string)=>void;back:()=>void;person?:string
+ go:(page:Page,id?:string)=>void;back:()=>void;person?:string;stats:StatsChoice;setStats:(v:StatsChoice)=>void
 }>(null!)
 export const useApp=()=>useContext(app)
 export function Header({title,back=false,history=false,children}:{title:string;back?:boolean;history?:boolean;children?:ReactNode}){

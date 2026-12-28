@@ -37,7 +37,7 @@ p{line-height:1.46}
 .sky{position:absolute;inset:0 0 auto;z-index:-1;background:linear-gradient(160deg,var(--start),var(--end));height:calc(244px + env(safe-area-inset-top));mask-image:linear-gradient(#000 58%,transparent)}
 .sky img{display:none}
 .home .sky{height:calc(240px + env(safe-area-inset-top));mask-image:linear-gradient(#000 81%,transparent);background:linear-gradient(120deg,var(--end),var(--start))}
-.home .sky img{display:block;position:absolute;right:calc(50% - min(56vw,355px));width:430px;bottom:18px;mask-image:linear-gradient(to right,transparent 4%,#000 46%)}
+.home .sky img{display:block;position:absolute;right:calc(50% - min(56vw,355px));width:430px;bottom:18px;mask-image:linear-gradient(transparent,#000 17%),linear-gradient(to right,transparent 4%,#000 46%);mask-composite:intersect}
 [data-theme=dark] .sky img{filter:brightness(.7) saturate(.8) hue-rotate(10deg)}
 main{margin:auto;max-width:606px;display:flex;flex-direction:column;gap:15px;padding:calc(20px + env(safe-area-inset-top)) var(--pad) calc(103px + var(--safe))}
 main.forward,main.backward{animation:enter .39s cubic-bezier(.19,.89,.24,1)}
@@ -186,7 +186,7 @@ form input{font-size:16px}
  .home main{max-width:945px;gap:20px;padding-top:36px}
  .dashboard{grid-template-columns:1fr 1fr;gap:20px}
  .hero{min-height:197px}.hero h1{font-size:3.3rem;margin:20px 0 12px}.weekday,.class-size{font-size:1.07rem}
- .home .sky{height:330px}.home .sky img{width:630px;bottom:10px;right:calc(50% - 465px);mask-image:linear-gradient(to right,transparent,#000 38%,#000 80%,transparent)}
+ .home .sky{height:330px}.home .sky img{width:630px;bottom:10px;right:calc(50% - 465px);mask-image:linear-gradient(transparent,#000 17%),linear-gradient(to right,transparent,#000 38%,#000 80%,transparent)}
  .card:not(.list){padding:24px}.counts>div:nth-child(2)>div{font-size:.96rem}
  .overview,.weekly{display:flex;flex-direction:column;justify-content:space-between}
  .week-number b{font-size:2.1rem}
@@ -199,3 +199,16 @@ form input{font-size:16px}
 .lg-button.cta svg{width:16px;height:16px}
 :root[data-motion=off] .lg-dialog-card,:root[data-motion=off] .lg-sheet-panel{transform:none!important;opacity:1!important}
 @media(min-width:371px) and (max-width:480px){.hero h1{max-width:55%}}
+.lg-menu .lg-menu-card,.lg-menu-card{--lg-glass:var(--nav);--lg-field-glass:var(--nav)}
+.lg-menu-card .lg-menu-content,.lg-menu-card .lg-menu-glyph{filter:none!important}
+.lg-menu-item{min-height:42px}
+.lg-menu-surface.lg-glass{--lg-glass:var(--nav)}
+.lg-menu-card[data-phase=open] .lg-menu-surface{background-color:var(--nav)}
+.lg-menu-card:not([data-morphing]) .lg-menu-surface{background-color:var(--nav)}
+.hero .lg-button{--lg-glass-dispersion:0}
+.student .name{padding-block:3px}
+.head-art{width:100%;height:100%;display:block}
+nav{filter:none;--lg-field-glass:color-mix(in srgb,var(--nav) 80%,transparent)}
+nav .lg-tab-bar{box-shadow:0 6px 21px #15346c20}
+.dock-art{position:absolute;inset:-20px -20px;width:calc(100% + 40px);height:calc(100% + 40px);mask-image:radial-gradient(ellipse at center,#0004 30%,transparent 71%);pointer-events:none}
+@media(min-width:740px){.home .sky img{bottom:0}}

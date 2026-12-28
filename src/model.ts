@@ -1,6 +1,6 @@
 export type Mark='present'|'absent'
 export type Day=Record<string,Mark>
-export type Person={id:string,name:string,joined:string,left?:string}
+export type Person={id:string,name:string,joined:string,left?:string,gaps?:Range[]}
 export const appearance={theme:'system',accent:'#1569ec',glass:true,motion:true,haptic:true,strength:80,font:100}
 export type Range=[string,string]
 export type Journal={
@@ -21,7 +21,12 @@ export function terms(j:Journal,y:number):Range[]{
  return j.quarters[y]??[[y+'-09-01',y+'-10-31'],[y+'-11-01',y+'-12-31'],[(y+1)+'-01-01',(y+1)+'-03-31'],[(y+1)+'-04-01',(y+1)+'-05-31']]
 }
 export function roster(j:Journal,day:string){
- return j.people.filter(p=>(p.joined<=day&&(!p.left||day<p.left))||j.days[day]?.[p.id])
+ return j.people.filter(p=>(p.joined<=day&&(!p.left||day<p.left)&&!p.gaps?.some(([a,b])=>day>=a&&day<b))||j.days[day]?.[p.id])
+}
+export function toggleArchive(person:Person,today:string):Person{
+ if(!person.left)return {...person,left:today}
+ const gaps=person.gaps??[]
+ return {...person,left:undefined,gaps:person.left<today?[...gaps,[person.left,today]]:gaps}
 }
 export function change(day:Day,ids:string[],status?:Mark){
  const next={...day}
